@@ -14,7 +14,7 @@ This server will essentially receive LDAP requests triggered by the JNDI lookup 
 ## Explotation Steps:
 The figure bellow showcases the steps needed to reproduce the Log4Shell exploit. Note that in the figure we didn't specify how the information was being logged in the logger. For our baseline scenario, logging occurs from the HTTP header field `X-Api-Version`. After booting both instances, sending a JNDI lookup payload to Spring Boot will trigger the steps displayed bellow, resulting in RCE. 
 <br><br>
-<img src="https://raw.githubusercontent.com/WillGAndre/eLogJ/main/wiki/eLogJ.png">
+<img src="https://raw.githubusercontent.com/WillGAndre/eLogJ/main/wiki/JNDI-lookup.png">
 ### Spring Boot (Log4j) Instance:<br>
 > docker run --name vulnerable-app --rm -p 8080:8080 ghcr.io/christophetd/log4shell-vulnerable-app@sha256:6f88430688108e512f7405ac3c73d47f5c370780b94182854ea2cddc6bd59929
 ### JNDI Server:<br>

@@ -20,23 +20,33 @@ As in most eBPF programs, eBPF maps are the cornerstone for any type of interpol
 <br>
 &emsp;&emsp;&emsp; The HashMap data structure is the main eBPF map type used throughout eBPF programs. These maps are basically used to provide _state_ information between inbound and outbound traffic. For each scenario where eBPF is used, a more formal definition will be given. For know, the important aspect is that each map is constituted by `u32` key and value data types. In most cases the key will be the equivalent of an IP address as an unsigned integer, as a reference, consider this ip converter: `https://www.ipaddressguide.com/ip`.
 
+## 
+
 ## Inbound traffic
 `TODO: Traffic control (TC) - Explain Shallow Packet Inspection / State propagation with XDP`
 
-## Outbound traffic
-`TODO: Express Data Path (XDP) state propagation from TC`
 
+## Outbound traffic
+`TODO: Express Data Path (XDP) state propagation from TC ; Add figure for LOOKUPS map` <br>
+The outbound traffic is traced by a eXpress Data Path (XDP) eBPF program. It is assumed that our logger (running Log4J) doesn't have out-going traffic other than possible JNDI lookups. Thus, this program must essentially trace for `GET` HTTP requests and/or TCP packets to be able to apply the rule-sets defined in eLogJ. Detection of JNDI lookups is dependable from TC and XDP, both control the `LOOKUPS` map which allow for rule-set application. Lookups aren't strictly preserved, the map can be initially updated by TC and consequently registered in XDP from the `GET` request which was originated from the malicious JNDI payload. This request is used to fetch the malicious java class that the log4j logger will consequently execute (leading to remote code exploitation). In order to provide efficient use of the map's _state_, the `LOOKUPS` map stores a counter value which indicates the number of active lookups, this counter is incremented at TC (inbound - when JNDI lookup procedure starts) and decremented in XDP (outbound - final phase of JNDI lookup**1).
+
+**1 - Assuming GET request is detected (and no other HTTP communication)
 ## Linux Security Modules (LSM)
 Linux Security Modules can also be integrated in eBPF. In this case, LSM is used to provide an (optional)* extra layer of integrity assurance by tracing the [bpf sys-call](https://man7.org/linux/man-pages/man2/bpf.2.html). Since eLogJ depends on bpf system calls to trace information, LSM must me placed so that no initial sys-calls are blocked, allowing the framework to boot without interruption. 
 
 <br>
 From hindsight, eBPF map manipulation from kernel space can't be traced using LSM. Although, after booting eLogJ, external user space intervention will always be needed to load or manipulate state maps, resulting in sys-calls that are traceable by LSM. Assuming that eLogJ is the only eBPF tool running in the system with eBPF map manipulation. Privilege of loading further eBPF programs/object code (btf) or updating eBPF maps can be revoked, assuring that no third-party/malicious intervention is conducted.
 
+## Logging
+`TODO: EventLog , log_type (local/remote), Wazuh`
+
 <br><br>
-Ref:<br>
-[1] => https://docs.kernel.org/bpf/maps.html<br>
-[2] => https://docs.cilium.io/en/stable/bpf/<br>
-[3] => https://www.kernel.org/doc/html/latest/bpf/ringbuf.html<br>
-[4][PerfEvent]  => https://docs.rs/aya/latest/aya/maps/perf/struct.PerfEventArray.html<br>
-[5][RingBuffer] => https://docs.rs/aya/latest/aya/maps/perf/struct.PerfEventArrayBuffer.html<br>
-[6] => https://man7.org/linux/man-pages/man2/bpf.2.html<br>
+<pre>
+Ref:
+[1] => https://docs.kernel.org/bpf/maps.html
+[2] => https://docs.cilium.io/en/stable/bpf/
+[3] => https://www.kernel.org/doc/html/latest/bpf/ringbuf.html
+[4][PerfEvent]  => https://docs.rs/aya/latest/aya/maps/perf/struct.PerfEventArray.html
+[5][RingBuffer] => https://docs.rs/aya/latest/aya/maps/perf/struct.PerfEventArrayBuffer.html
+[6] => https://man7.org/linux/man-pages/man2/bpf.2.html
+</pre>
